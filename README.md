@@ -1,20 +1,69 @@
-# Khóa học cart-pole: nền tảng điều khiển robot thiếu cơ cấu chấp hành
+<div align="center">
 
-Khóa học nhỏ dành cho thành viên mới của lab. Khóa dựng lại một phần khóa
-[*Underactuated Robotics*](https://underactuated.csail.mit.edu) của Russ Tedrake (MIT 6.832),
-**chỉ dùng một mô hình: cart-pole** (xe đẩy con lắc ngược).
+# 🤖 Dựng con lắc ngược từ con số 0
 
-Mọi bài học là **Jupyter notebook**, viết bằng tiếng Việt, nhiều hình và animation, chạy được trên **Google Colab** lẫn **VS Code**.
-Chỉ cần NumPy, SciPy, Matplotlib; không cần cài Drake.
+### Khóa học nhập môn điều khiển robot *thiếu cơ cấu chấp hành*, qua đúng **một** bài toán: cart-pole
 
-<p align="center">
-  <b>Xe</b> (màu xanh <code>#1D9E75</code>): có cơ cấu chấp hành &nbsp;·&nbsp;
-  <b>Con lắc</b> (màu cam <code>#D85A30</code>): không có
-</p>
+<img src="docs/swingup.gif" alt="Cart-pole tự đánh đu lên rồi giữ thăng bằng" width="640">
+
+*Chỉ một lực đẩy ngang lên xe, nhưng phải đưa con lắc từ dưới lên và giữ nó đứng thẳng.<br>
+Đến cuối khóa, bạn sẽ tự viết được bộ điều khiển làm đúng điều trên.*
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/00_cong_cu.ipynb)
+[![tests](https://github.com/tuongnguyenminh17/underactuated-Robotics-course/actions/workflows/tests.yml/badge.svg)](https://github.com/tuongnguyenminh17/underactuated-Robotics-course/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Tiếng Việt](https://img.shields.io/badge/ng%C3%B4n%20ng%E1%BB%AF-Ti%E1%BA%BFng%20Vi%E1%BB%87t-red)
+[![License](https://img.shields.io/badge/license-BSD--3-green)](LICENSE)
+
+</div>
+
+---
+
+## Vì sao lại là cart-pole?
+
+Hầu hết robot thú vị đều **thiếu cơ cấu chấp hành** (underactuated): người đi bộ, drone, máy bay, robot giữ thăng bằng.
+Chúng có nhiều bậc tự do hơn số động cơ, nên ta không "ra lệnh" trực tiếp cho mọi bộ phận được, mà phải **khéo léo tận dụng động lực học**.
+
+Cart-pole là phiên bản nhỏ nhất của bài toán đó: **2 bậc tự do, chỉ 1 động cơ**. Nó đủ đơn giản để hiểu trọn vẹn, nhưng đủ khó để chứa gần như mọi ý tưởng cốt lõi: mô hình Lagrange, tuyến tính hóa, LQR, vùng hút, điều khiển năng lượng.
+
+Khóa học dựng lại một phần khóa [**Underactuated Robotics**](https://underactuated.csail.mit.edu) của **Russ Tedrake (MIT 6.832)**, viết lại bằng tiếng Việt cho người mới bắt đầu.
+
+## Khóa học này dành cho ai?
+
+- ✅ Sinh viên cơ điện tử, điều khiển, tự động hóa **mới vào lab**
+- ✅ Biết Python **ở mức cơ bản** là đủ: mọi dòng code đều có chú thích tiếng Việt
+- ✅ Từng học cơ học và đại số tuyến tính (đạo hàm, ma trận, trị riêng)
+- ❌ **Không** cần biết trước về lý thuyết điều khiển, **không** cần cài phần mềm mô phỏng nặng nề
+
+## Bạn sẽ làm được gì?
+
+| | Sau bài | Bạn làm được |
+|:-:|:-:|---|
+| 🧮 | **01** | Tự dẫn phương trình chuyển động bằng Lagrange và mô phỏng chính xác bằng RK4 |
+| 📐 | **02** | Tuyến tính hóa quanh vị trí dựng, đọc trị riêng, kiểm tra tính điều khiển được |
+| ⚖️ | **03** | Thiết kế LQR giữ thăng bằng, hiểu cái giá của việc chọn Q và R |
+| 🗺️ | **04** | Vẽ "bản đồ" những trạng thái mà bộ điều khiển cứu được, bằng hàng nghìn mô phỏng chạy song song |
+| 🎢 | **05** | Đánh đu con lắc lên bằng năng lượng và ghép với LQR, như trong ảnh động ở trên |
+
+## Bắt đầu trong 1 phút
+
+**Cách nhanh nhất:** bấm nút **Open in Colab** ở trên, rồi nhấn `Shift + Enter` từng ô. Không cần cài gì.
+
+**Chạy trên máy (VS Code):**
+
+```bash
+git clone https://github.com/tuongnguyenminh17/underactuated-Robotics-course.git
+cd underactuated-Robotics-course
+pip install -r requirements.txt      # chỉ cần numpy, scipy, matplotlib
+```
+
+Sau đó mở `lessons/00_cong_cu.ipynb` trong VS Code (cài extension **Jupyter**) và chạy ô đầu tiên. Xem hướng dẫn chi tiết [ở bên dưới](#cách-chạy-chi-tiết).
+
+---
 
 ## Lộ trình
 
-| # | Bài học | Nội dung chính | Sách Tedrake | Colab |
+| # | Bài học | Nội dung chính | Sách Tedrake | Mở |
 |---|---|---|---|---|
 | 00 | [Công cụ](lessons/00_cong_cu.ipynb) | NumPy, Matplotlib, Euler vs RK4, gặp cart-pole | – | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/00_cong_cu.ipynb) |
 | 01 | [Mô hình hóa](lessons/01_mo_hinh_hoa.ipynb) | Underactuated là gì, Lagrange, dạng manipulator, năng lượng, khối tâm | Ch.1, Ch.3, Phụ lục B | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/01_mo_hinh_hoa.ipynb) |
@@ -26,9 +75,9 @@ Chỉ cần NumPy, SciPy, Matplotlib; không cần cài Drake.
 | 07 | *Sắp có:* Bền vững và nhận dạng hệ thống | | Ch.13, Ch.18 | |
 | 08 | *Sắp có:* Đồ án (nối sang điều khiển nơ-ron thích nghi) | | | |
 
-### Bài tập
+### Bài tập có tự chấm
 
-Mỗi bài tập có ô `# TODO` để bạn điền code, kèm ô **tự chấm** in ✅ hoặc ❌ và gợi ý.
+Mỗi bài tập có ô `# TODO` để bạn điền code. Ô kiểm tra ngay bên dưới in ✅ nếu đúng, hoặc ❌ kèm gợi ý nếu sai.
 Lời giải nằm trong [`solutions/`](solutions/). Hãy tự làm trước khi xem!
 
 | Bài tập | Đi kèm bài | Bạn sẽ làm |
@@ -38,13 +87,13 @@ Lời giải nằm trong [`solutions/`](solutions/). Hãy tự làm trước khi
 | [ex03](exercises/ex03_lqr.ipynb) | 03 | Tính K; chứng minh một giới hạn lực; chỉnh Q/R để \|u\| ≤ 26 N, \|x\| ≤ 0.6 m |
 | [ex05](exercises/ex05_swing_up.ipynb) | 05 | Tự viết năng lượng, PFL, luật swing-up, ghép với LQR |
 
-## Cách chạy
+## Cách chạy chi tiết
 
-### Cách 1: Google Colab (không cần cài gì)
+### Google Colab
 
 Bấm nút **Open in Colab** trong bảng trên, rồi chạy ô đầu tiên (ô cài đặt). Ô này tự `git clone` repo vào Colab để `import cartpole` dùng được.
 
-### Cách 2: VS Code trên máy
+### VS Code trên máy
 
 ```bash
 git clone https://github.com/tuongnguyenminh17/underactuated-Robotics-course.git
@@ -75,9 +124,11 @@ lessons/           bài học 00–05
 exercises/         bài tập (có ô TODO)
 solutions/         lời giải
 tests/             pytest cho thư viện
+docs/              hình minh họa cho README
 ```
 
 **Quy ước:** trạng thái $s = [x, \theta, \dot x, \dot\theta]$, với $\theta = 0$ là **treo xuống** và $\theta = \pi$ là **dựng thẳng**. $u$ là lực ngang lên xe, đầu vào duy nhất.
+Màu trong mọi hình: **xe** <code>#1D9E75</code> (xanh, có cơ cấu chấp hành), **con lắc** <code>#D85A30</code> (cam, không có).
 
 ## Kiểm tra (cho người phát triển)
 

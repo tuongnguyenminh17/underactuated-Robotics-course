@@ -32,10 +32,10 @@ Notebook được commit **không kèm output** (animation làm file nặng vài
 ## Trạng thái
 Đã xong: thư viện `cartpole/`, bài học 00–05, bài tập + lời giải ex01, ex02, ex03, ex05, tests, CI (pytest + nbmake), README, LICENSE.
 
-Còn lại:
-- Người dùng xem lại nội dung và hình, rồi push lên GitHub.
-- `06` tối ưu quỹ đạo/MPC (Ch.10, đưa ràng buộc lực vào), `07` bền vững và nhận dạng hệ thống (Ch.13, Ch.18), `08` đồ án (nối sang A-NC).
-- Các thư mục cũ `chapter1/`, `chapter2/` (README rỗng) và `9.2.pptx` chưa đụng tới; hỏi người dùng có muốn xóa không.
+Đã push lên `main` (2026-11-26). Các file ban đầu (`chapter1/`, `chapter2/`, `9.2.pptx`) đã xóa khỏi repo; slide `9.2.pptx` ("Chap 9 Lyapunov Analysis") được giữ bản sao ở `d:/chapter9/9.2.pptx`.
+README mở đầu bằng `docs/swingup.gif` (swing-up + LQR, u_max = 30 N), render bằng matplotlib PillowWriter.
+
+Còn lại: `06` tối ưu quỹ đạo/MPC (Ch.10, đưa ràng buộc lực vào), `07` bền vững và nhận dạng hệ thống (Ch.13, Ch.18), `08` đồ án (nối sang A-NC).
 
 ## Ánh xạ sang sách Tedrake
 Ch.1 (Fully vs underactuated), Ch.2 (Pendulum: energy shaping), Ch.3 (Acrobots/Cart-poles), Ch.8 (LQR), Ch.9 (Lyapunov), Ch.10 (Trajectory optimization), Ch.13 (Robust/adaptive), Ch.18 (System ID), Phụ lục B (Multibody).
