@@ -44,6 +44,7 @@ Khóa học dựng lại một phần khóa [**Underactuated Robotics**](https:/
 | ⚖️ | **03** | Thiết kế LQR giữ thăng bằng, hiểu cái giá của việc chọn Q và R |
 | 🗺️ | **04** | Vẽ "bản đồ" những trạng thái mà bộ điều khiển cứu được, bằng hàng nghìn mô phỏng chạy song song |
 | 🎢 | **05** | Đánh đu con lắc lên bằng năng lượng và ghép với LQR, như trong ảnh động ở trên |
+| 🧭 | **06** | Lập kế hoạch swing-up tôn trọng giới hạn lực, bám nó bằng TVLQR, và dùng MPC giữ xe trong ray |
 
 ## Bắt đầu trong 1 phút
 
@@ -71,7 +72,7 @@ Sau đó mở `lessons/00_cong_cu.ipynb` trong VS Code (cài extension **Jupyter
 | 03 | [LQR](lessons/03_lqr.ipynb) | Hàm chi phí, Riccati, so sánh Q/R, giới hạn lực | Ch.8 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/03_lqr.ipynb) |
 | 04 | [Vùng hút](lessons/04_vung_hut.ipynb) | Quét lưới song song, đường mức eᵀSe, ngưỡng chuyển chế độ | Ch.9 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/04_vung_hut.ipynb) |
 | 05 | [Swing-up](lessons/05_swing_up.ipynb) | Năng lượng, PFL, chứng minh dE/dt, bộ lai swing-up + LQR | Ch.2, Ch.3 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/05_swing_up.ipynb) |
-| 06 | *Sắp có:* Tối ưu quỹ đạo / MPC | | Ch.10 | |
+| 06 | [Tối ưu quỹ đạo và MPC](lessons/06_toi_uu_quy_dao.ipynb) | Direct collocation (hình thang, Hermite-Simpson), điểm khởi đầu, TVLQR, MPC có ràng buộc ray | Ch.8, Ch.10 | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tuongnguyenminh17/underactuated-Robotics-course/blob/main/lessons/06_toi_uu_quy_dao.ipynb) |
 | 07 | *Sắp có:* Bền vững và nhận dạng hệ thống | | Ch.13, Ch.18 | |
 | 08 | *Sắp có:* Đồ án (nối sang điều khiển nơ-ron thích nghi) | | | |
 
@@ -86,6 +87,7 @@ Lời giải nằm trong [`solutions/`](solutions/). Hãy tự làm trước khi
 | [ex02](exercises/ex02_tuyen_tinh_hoa.ipynb) | 02 | A, B giải tích, Jacobian số, ma trận điều khiển được |
 | [ex03](exercises/ex03_lqr.ipynb) | 03 | Tính K; chứng minh một giới hạn lực; chỉnh Q/R để \|u\| ≤ 26 N, \|x\| ≤ 0.6 m |
 | [ex05](exercises/ex05_swing_up.ipynb) | 05 | Tự viết năng lượng, PFL, luật swing-up, ghép với LQR |
+| [ex06](exercises/ex06_toi_uu_quy_dao.ipynb) | 06 | Tự viết defect, đo bậc chính xác, swing-up với 20 N, ma trận dự báo của MPC |
 
 ## Cách chạy chi tiết
 
@@ -118,9 +120,10 @@ cartpole/          thư viện dùng chung (đã kiểm tra bằng tests/)
   simulate.py      Euler, RK4, simulate(), simulate_lqr_batch() (vector hóa)
   linearize.py     A, B giải tích và số, controllability
   controllers.py   LQR, EnergySwingUp, SwingUpAndBalance
+  trajopt.py       direct collocation, TVLQRTracker, LinearMPC
   viz.py           vẽ hình, đồ thị, animation (to_jshtml)
   checks.py        hàm tự chấm cho bài tập
-lessons/           bài học 00–05
+lessons/           bài học 00–06
 exercises/         bài tập (có ô TODO)
 solutions/         lời giải
 tests/             pytest cho thư viện

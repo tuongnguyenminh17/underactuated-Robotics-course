@@ -112,3 +112,93 @@ def test_checks_accept_reference():
     assert cp.checks.check_lqr_gain(K, np.eye(4), 1.0)
     assert cp.checks.check_closed_loop_stable(A, B, K)
     assert not cp.checks.check_dynamics(lambda s, u: np.zeros(4))
+
+
+# ---------------------------------------------------------------------------
+# Bài 06: tối ưu quỹ đạo, TVLQR, MPC
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("method", ["trapezoid", "hermite_simpson"])
+def test_defect_jacobians_match_finite_differences(method):
+    rng = np.random.default_rng(0)
+    S, U, h, eps = rng.normal(size=(6, 4)), 5 * rng.normal(size=6), 0.1, 1e-6
+    dSk, dSk1, dUk, dUk1 = cp.defect_jacobians(S, U, h, method=method)
+    for k in (1, 3):
+        for i in range(4):
+            Sp, Sm = S.copy(), S.copy()
+            Sp[k, i] += eps
+            Sm[k, i] -= eps
+            num = (cp.collocation_defects(Sp, U, h, method=method)
+                   - cp.collocation_defects(Sm, U, h, method=method)) / (2 * eps)
+            assert np.allclose(num[k], dSk[k][:, i], atol=1e-7)
+            assert np.allclose(num[k - 1], dSk1[k - 1][:, i], atol=1e-7)
+        Up, Um = U.copy(), U.copy()
+        Up[k] += eps
+        Um[k] -= eps
+        num = (cp.collocation_defects(S, Up, h, method=method)
+               - cp.collocation_defects(S, Um, h, method=method)) / (2 * eps)
+        assert np.allclose(num[k], dUk[k], atol=1e-7)
+        assert np.allclose(num[k - 1], dUk1[k - 1], atol=1e-7)
+
+
+def test_collocation_order_of_accuracy():
+    t, S, U = cp.simulate([0.0, 2.0, 0.0, 0.0], None, T=2.0, dt=1e-4)
+    errs = {"trapezoid": [], "hermite_simpson": []}
+    Ns = [10, 20, 40, 80]
+    for N in Ns:
+        idx = np.linspace(0, len(t) - 1, N + 1).astype(int)
+        for m in errs:
+            errs[m].append(np.abs(cp.collocation_defects(S[idx], U[idx], 2.0 / N, method=m)).max())
+    slope = {m: np.polyfit(np.log(2.0 / np.array(Ns)), np.log(e), 1)[0] for m, e in errs.items()}
+    assert 2.5 < slope["trapezoid"] < 3.5            # sai số mỗi đoạn ~ h^3
+    assert 4.0 < slope["hermite_simpson"] < 5.5      # sai số mỗi đoạn ~ h^5
+    assert errs["hermite_simpson"][2] < 1e-4         # N = 40: rất nhỏ
+
+
+def test_direct_collocation_unconstrained():
+    tr = cp.direct_collocation([0, 0, 0, 0], cp.UPRIGHT, T=3.0, N=30)
+    assert tr.success and tr.max_defect < 1e-8
+    assert np.allclose(tr.S[0], 0) and np.allclose(tr.S[-1], cp.UPRIGHT)
+    assert np.abs(tr.U).max() > 60                   # không giới hạn: cần lực lớn
+
+
+@pytest.fixture(scope="module")
+def traj30():
+    S_g, U_g, goal = cp.swing_guess(5.0, 40, n_swings=2)
+    return cp.direct_collocation([0, 0, 0, 0], goal, T=5.0, N=40, u_max=30, guess=(S_g, U_g))
+
+
+def test_direct_collocation_force_limit(traj30):
+    assert traj30.success and traj30.max_defect < 1e-8
+    assert np.abs(traj30.U).max() <= 30 + 1e-9
+    assert abs(traj30.cost - 1731) < 10
+
+
+@pytest.mark.parametrize("p", [cp.DEFAULT, cp.CartPoleParams(mp=1.2)])
+def test_tvlqr_stabilizes_swingup(traj30, p):
+    goal = traj30.S[-1]
+    t, S, U = cp.simulate([0, 0, 0, 0], cp.TVLQRTracker(traj30), T=7.0, u_max=30, p=p)
+    e = S[-1] - goal
+    e[1] = cp.wrap_angle(e[1])
+    assert np.linalg.norm(e) < 0.05
+    assert np.abs(S[:, 0]).max() < 0.5
+
+
+def test_open_loop_fails(traj30):
+    t, S, U = cp.simulate([0, 0, 0, 0], traj30.open_loop(), T=6.0)
+    assert _err_to_upright(S[-1]) > 0.5
+
+
+def test_mpc_unconstrained_close_to_lqr():
+    e0 = np.array([0.1, 0.1, 0.0, 0.2])
+    u_lqr = -(cp.LQRController().K @ e0)[0]
+    u_mpc = cp.LinearMPC(horizon=100, dt_mpc=0.01, u_max=None).solve(e0)[0]
+    assert abs(u_mpc - u_lqr) < 0.05 * abs(u_lqr)
+
+
+def test_mpc_respects_rail():
+    s0 = np.array([0.0, np.pi - 0.2, 0.0, 0.0])
+    _, S_lqr, _ = cp.simulate(s0, cp.LQRController(), T=6.0, u_max=30)
+    _, S_mpc, _ = cp.simulate(s0, cp.LinearMPC(horizon=40, u_max=30, x_max=0.5), T=6.0, u_max=30)
+    assert np.abs(S_lqr[:, 0]).max() > 0.65
+    assert np.abs(S_mpc[:, 0]).max() < 0.51
+    assert _err_to_upright(S_mpc[-1]) < 0.05
